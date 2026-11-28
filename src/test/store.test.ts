@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { cartSubtotal, cartTotal } from '@/data/cart';
+import { initialProducts, filterProducts } from '@/data/products';
+import { customerError, emptyCustomer } from '@/data/customers';
+import { defaultData, loadData, storageKey } from '@/data/storage';
+import { statuses, whatsappMessage, type Order } from '@/data/orders';
+describe('Local shop rules',()=>{
+ it('calculates kg quantities at the product price',()=>{expect(cartSubtotal([{productId:'tilapia',quantity:1.5},{productId:'maquereau',quantity:2}],initialProducts)).toBe(7350);});
+ it('adds delivery once to the order total',()=>{expect(cartTotal([{productId:'tilapia',quantity:2}],initialProducts,1500)).toBe(6500);expect(cartTotal([],initialProducts,1500)).toBe(0);});
+ it('filters by category',()=>{const p=filterProducts(initialProducts,'','Poissons fumés',false,'');expect(p.map(x=>x.id)).toEqual(['silure']);});
+ it('filters by availability',()=>{expect(filterProducts(initialProducts,'dorade','',true,'').map(x=>x.id)).toEqual(['dorade']);});
+ it('searches by name without case sensitivity',()=>{expect(filterProducts(initialProducts,'TILAPIA','',false,'').map(x=>x.id)).toEqual(['tilapia']);});
+ it('sorts prices in either direction',()=>{expect(filterProducts(initialProducts,'','',false,'asc').map(p=>p.price)).toEqual([1800,2200,2500,2800,3500,4000,6000,8500]);expect(filterProducts(initialProducts,'','',false,'desc')[0]?.price).toBe(8500);});
+ it('requires the customer delivery information',()=>{expect(customerError(emptyCustomer)).toBeTruthy();expect(customerError({...emptyCustomer,name:'Awa',phone:'0700000000',commune:'Cocody',quartier:'Angré',address:'Lot 12'})).toBeUndefined();});
+ it('rejects malformed phone numbers',()=>{expect(customerError({...emptyCustomer,name:'Awa',phone:'abc',commune:'Cocody',quartier:'Angré',address:'Lot 12'})).toBeTruthy();});
+ it('keeps the six requested order statuses',()=>{expect(statuses).toEqual(['Nouvelle commande','Confirmée','En préparation','En livraison','Livrée','Annulée']);});
+ it('persists products, cart, orders, customer and settings locally',()=>{const d=defaultData();d.cart=[{productId:'tilapia',quantity:2}];d.settings.delivery=2000;localStorage.setItem(storageKey,JSON.stringify(d));expect(loadData()).toEqual(d);localStorage.removeItem(storageKey);});
+ it('restores demo data after a corrupted saved value',()=>{localStorage.setItem(storageKey,'broken');expect(loadData().products).toHaveLength(8);expect(loadData().cart).toEqual([]);localStorage.removeItem(storageKey);});
+ it('prepares the full WhatsApp order summary',()=>{const o:Order={id:'MFE-TEST',createdAt:'2026-11-28',customer:{...emptyCustomer,name:'Awa',phone:'0700000000',commune:'Cocody',quartier:'Angré',address:'Lot 12'},items:[{productId:'tilapia',name:'Tilapia',price:2500,quantity:2,image:''}],delivery:1500,total:6500,payment:'Paiement à la livraison',status:'Nouvelle commande'};const m=whatsappMessage(o);expect(m).toContain('MFE-TEST');expect(m).toContain('Tilapia : 2 kg');expect(m).toContain('Total : 6500 FCFA');expect(m).toContain('Cocody, Angré, Lot 12');});
+});

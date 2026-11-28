@@ -1,0 +1,3 @@
+import { Minus, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+export function Quantity({value,max,onChange}:{value:number;max:number;onChange:(n:number)=>void}){return <div className="quantity-stepper"><Button size="icon" variant="ghost" aria-label="Diminuer la quantité" disabled={value<=.5} onClick={()=>onChange(Math.max(.5,value-.5))}><Minus size={13}/></Button><input type="number" aria-label="Quantité en kilogrammes" min="0.5" max={max} step="0.5" value={value} onChange={e=>{const n=Number(e.target.value);if(n>=.5&&n<=max)onChange(n);}}/><Button size="icon" variant="ghost" aria-label="Augmenter la quantité" disabled={value>=max} onClick={()=>onChange(Math.min(max,value+.5))}><Plus size={13}/></Button></div>;}

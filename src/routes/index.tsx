@@ -1,23 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, Leaf, ShieldCheck, Truck, Wallet, Snowflake, Fish, CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useStore } from '@/components/store/provider';
+import { CategoryGrid, Heading, ProductCard } from '@/components/store/products';
+import hero from '@/assets/fresh-fish-hero.png.asset.json';
+export const Route=createFileRoute('/')({head:()=>({meta:[{title:'MFE Agro — Votre poissonnerie en ligne'},{name:'description',content:'Découvrez les poissons frais, congelés et fumés MFE Agro. La fraîcheur et la qualité au meilleur prix.'},{property:'og:title',content:'MFE Agro — Votre poissonnerie en ligne'},{property:'og:description',content:'Des poissons sélectionnés avec soin, à découvrir dans notre boutique.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Index});
+function Index(){const {data}=useStore();return <><section className="hero"><img src={hero.url} alt="Poissons frais sur glace, citron et herbes aromatiques" fetchPriority="high"/><div className="container-store hero-inner"><div className="eyebrow"><Leaf size={14}/> Naturellement frais, simplement bon</div><h1>MFE Agro<br/>La fraîcheur et la qualité<br/><em>au meilleur prix.</em></h1><p>Des poissons soigneusement sélectionnés,<br/>pour des repas qui font du bien.</p><Button asChild variant="hero" size="lg"><Link to="/boutique" search={{q:'',category:''}}>Découvrir la boutique <ArrowRight size={17}/></Link></Button><div className="hero-proof"><CircleCheck/> Produits de qualité <span className="mx-2 opacity-40">|</span><CircleCheck/> Fraîcheur préservée</div></div><div className="hero-label"><Snowflake size={25} strokeWidth={1.3}/><div><strong>La fraîcheur, notre engagement</strong><div className="opacity-75 mt-1 text-[10px]">De la sélection jusqu’à votre assiette</div></div></div></section><div className="container-store benefits">{[{icon:Truck,title:'Livraison à domicile',text:'Tout simplement, chez vous'},{icon:ShieldCheck,title:'Qualité sélectionnée',text:'Des produits choisis avec soin'},{icon:Wallet,title:'Paiement à la livraison',text:'Simple et sans souci'},{icon:Snowflake,title:'Fraîcheur préservée',text:'Pour le plaisir du bon goût'}].map(b=><div className="benefit" key={b.title}><b.icon/><div><strong>{b.title}</strong><small>{b.text}</small></div></div>)}</div><section className="container-store store-section"><Heading title="À chaque envie, son poisson" subtitle="Explorez notre sélection et trouvez votre bonheur." to="categories"/><CategoryGrid/></section><section className="container-store store-section pt-2"><Heading title="Les favoris de nos clients" subtitle="De belles saveurs, des prix tout doux."/><div className="product-grid home-products">{data.products.slice(0,4).map(p=><ProductCard key={p.id} product={p}/>)}</div></section><section className="promotion-band"><div className="container-store promotion-inner"><div><div className="eyebrow text-promo-foreground"><Fish size={15}/> Les bons plans MFE Agro</div><h2>De la qualité. Encore plus accessible.</h2><p>Retrouvez nos promotions du moment pour régaler toute la famille.</p></div><Button asChild variant="outline"><Link to="/boutique" search={{q:'',category:'',promo:true}}>Profiter des offres <ArrowRight/></Link></Button></div></section><section className="container-store store-section pt-0"><Heading title="Du nouveau dans vos assiettes" subtitle="Nos dernières découvertes, à savourer sans attendre."/><div className="product-grid">{data.products.filter(p=>p.isNew).map(p=><ProductCard key={p.id} product={p}/>)}</div></section></>;}

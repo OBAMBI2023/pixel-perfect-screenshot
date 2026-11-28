@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep all business data in a browser-hydrated local store with versioned LocalStorage persistence; the application is an explicitly local demonstration and must not create server integrations.
+- Separate products, cart, customers, orders and storage into browser-safe domain modules; pure calculations can be tested without mounting the UI.
+- Use individual TanStack content routes and a shared storefront shell; render the administrator interface separately inside that shell provider.

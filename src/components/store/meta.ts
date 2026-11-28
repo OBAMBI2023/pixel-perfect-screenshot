@@ -1,0 +1,1 @@
+export function pageHead(title:string,description:string){return {meta:[{title:`${title} — MFE Agro`},{name:'description',content:description},{property:'og:title',content:`${title} — MFE Agro`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
